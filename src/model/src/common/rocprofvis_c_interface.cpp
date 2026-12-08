@@ -19,6 +19,13 @@
 #endif
 
 
+rocprofvis_sqtt_data_t rocprofvis_db_get_sqtt(rocprofvis_dm_database_t database)
+{
+    auto* db = dynamic_cast<RocProfVis::DataModel::RocprofDatabase*>(
+        static_cast<RocProfVis::DataModel::Database*>(database));
+    return db ? db->GetSqttTracks() : rocprofvis_sqtt_data_t{};
+}
+
 /******************************************DATABASE INTERFACE***************************************/
 /****************************************************************************************************
  * @brief Idetifies database type

@@ -13,6 +13,7 @@
 */
 
 #include "rocprofvis_c_interface_types.h"
+#include "rocprofvis_sqtt.h"
 
 // Reserved group argument for the summary's top-events query.
 // Analysis::FetchTopEvents passes this. The table processor matches it and
@@ -26,6 +27,7 @@
 extern "C"
 {
 #endif
+rocprofvis_sqtt_data_t rocprofvis_db_get_sqtt(rocprofvis_dm_database_t database);
  #include "rocprofvis_interface.h" 
 #ifdef __cplusplus
 }

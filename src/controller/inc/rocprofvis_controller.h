@@ -5,11 +5,15 @@
 
 #include "rocprofvis_controller_enums.h"
 #include "rocprofvis_controller_types.h"
+#include "rocprofvis_sqtt.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
+
+// Available after a successful system trace load. Arrays live until the trace is closed.
+rocprofvis_sqtt_data_t rocprofvis_controller_get_sqtt(rocprofvis_controller_t* controller);
 
 /*
 * Create a controller for a given trace file.

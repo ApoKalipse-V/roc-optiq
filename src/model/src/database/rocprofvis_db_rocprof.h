@@ -4,6 +4,7 @@
 #pragma once
 
 #include "rocprofvis_db_profile.h"
+#include "rocprofvis_db_sqtt.h"
 #include "rocprofvis_db_query_factory.h"
 
 namespace RocProfVis
@@ -72,6 +73,7 @@ public:
 
     // class destructor, not really required, unless declared as virtual
     ~RocprofDatabase()override{};
+    rocprofvis_sqtt_data_t GetSqttTracks() const { return m_sqtt.Data(); }
     // worker method to read trace metadata
     // @param object - future object providing asynchronous execution mechanism 
     // @return status of operation
@@ -196,6 +198,7 @@ private:
 
         QueryFactory m_query_factory;
         std::string m_db_version;
+        SqttTracks m_sqtt;
         // map array for string indexes remapping. Main reason for remapping is older rocpd schema keeps duplicated symbols, one per GPU 
         string_index_map_t m_string_index_map; // id to index
         string_id_map_t m_string_id_map; // index to id

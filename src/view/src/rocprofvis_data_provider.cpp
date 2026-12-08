@@ -171,6 +171,7 @@ DataProvider::DetachCleanupWork()
     m_pc_sampling_replacements.clear();
     m_trace_controller = nullptr;
     m_trace_timeline   = nullptr;
+    m_sqtt = {};
     m_model.Clear();
     m_progress_mesage.clear();
     m_progress_percent = 0;
@@ -632,16 +633,23 @@ DataProvider::ProcessLoadSystemTrace(RequestInfo& req)
         // Normalize histogram to [0, 1]
         tlm.NormalizeHistogram();
 
+        m_sqtt = rocprofvis_controller_get_sqtt(m_trace_controller);
         double min_ts = 0;
-        result        = rocprofvis_controller_get_double(
-            m_trace_timeline, kRPVControllerTimelineMinTimestamp, 0, &min_ts);
-        ROCPROFVIS_ASSERT(result == kRocProfVisResultSuccess);
-
         double max_ts = 0;
-        result        = rocprofvis_controller_get_double(
-            m_trace_timeline, kRPVControllerTimelineMaxTimestamp, 0, &max_ts);
-        ROCPROFVIS_ASSERT(result == kRocProfVisResultSuccess);
-
+        if(num_graphs)
+        {
+            result = rocprofvis_controller_get_double(
+                m_trace_timeline, kRPVControllerTimelineMinTimestamp, 0, &min_ts);
+            ROCPROFVIS_ASSERT(result == kRocProfVisResultSuccess);
+            result = rocprofvis_controller_get_double(
+                m_trace_timeline, kRPVControllerTimelineMaxTimestamp, 0, &max_ts);
+            ROCPROFVIS_ASSERT(result == kRocProfVisResultSuccess);
+        }
+        if(m_sqtt.counter_count || m_sqtt.lane_count)
+        {
+            min_ts = std::min(min_ts, static_cast<double>(m_sqtt.min_time));
+            max_ts = std::max({max_ts, static_cast<double>(m_sqtt.max_time), min_ts + 1.0});
+        }
         tlm.SetTimeRange(min_ts, max_ts);
         spdlog::debug("Timeline parameters: tracks {} min ts {} max ts {}", num_graphs,
                       min_ts, max_ts);

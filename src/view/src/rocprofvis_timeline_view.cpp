@@ -258,7 +258,7 @@ TimelineView::RenderInteractiveUI()
 
     ImGui::SetScrollY(static_cast<float>(m_scroll_position_y));
     ImGui::BeginChild("UI Interactive Content",
-                      ImVec2(m_tpt->GetGraphSizeX(), m_track_height_sum), false,
+                      ImVec2(m_tpt->GetGraphSizeX(), GetTotalTrackHeight()), false,
                       window_flags | ImGuiWindowFlags_NoScrollbar);
 
     ImDrawList* draw_list       = ImGui::GetWindowDrawList();
@@ -619,7 +619,7 @@ TimelineView::RenderMeasurement(ImDrawList* draw_list, ImVec2 window_position)
 
     // Run the rulers to the viewport bottom (not just the last track) so short
     // traces still meet the centered label; max() leaves tall traces unchanged.
-    float bot = std::max(window_position.y + m_track_height_sum, visible_bot);
+    float bot = std::max(window_position.y + GetTotalTrackHeight(), visible_bot);
     float visible_center_y = m_scroll_position_y +
                              (m_tpt->GetGraphSizeY() - m_ruler_height -
                               ARTIFICIAL_SCROLLBAR_HEIGHT) / 2.0f;
@@ -1916,6 +1916,7 @@ TimelineView::RenderGraphView()
         RenderTrack(index, request_data, window_flags, container_size);
     }
 
+    RenderSqttTracks();
     RenderEmptyTrackAreaMenu();
 
     TrackItem::SetSidebarSize(m_sidebar_size);
@@ -1993,7 +1994,7 @@ TimelineView::RenderEmptyTrackAreaMenu()
     }
 
     // A blank timeline offers no affordance at all, so point at the right-click.
-    if(m_track_height_sum <= 0.0f)
+    if(GetTotalTrackHeight() <= 0.0f)
     {
         ImGui::SetCursorPos(style.WindowPadding);
         ImGui::PushTextWrapPos(std::max(m_sidebar_size - style.WindowPadding.x, 0.0f));
@@ -2746,6 +2747,9 @@ TimelineView::CalculateTrackCounts()
         }
     }
 
+    const auto& sqtt = m_data_provider.GetSqttTracks();
+    m_track_counts.total += sqtt.counter_count + sqtt.slot_count;
+    m_track_counts.counters += sqtt.counter_count;
     BuildTrackCountLabels();
 }
 
@@ -2778,6 +2782,8 @@ TimelineView::BuildTrackCountLabels()
     append_part(m_track_counts.breakdown, m_track_counts.queues, "queue", "queues");
     append_part(m_track_counts.breakdown, m_track_counts.streams, "stream", "streams");
     append_part(m_track_counts.breakdown, m_track_counts.counters, "counter", "counters");
+    const size_t slots = m_data_provider.GetSqttTracks().slot_count;
+    append_part(m_track_counts.breakdown, slots, "wave slot", "wave slots");
     append_part(m_track_counts.breakdown, m_track_counts.other, "other", "other");
 
     // One "<label>: <count>" row per non-empty category for the hover tooltip.
@@ -2791,6 +2797,7 @@ TimelineView::BuildTrackCountLabels()
     };
 
     m_track_counts.tooltip_lines.clear();
+    append_row("SQTT wave slots", slots);
     append_row("Instrumented threads", m_track_counts.instrumented_threads);
     append_row("Sampled threads", m_track_counts.sampled_threads);
     append_row("Queues", m_track_counts.queues);
@@ -3340,7 +3347,7 @@ TimelineView::RenderTraceView()
     float scrollbar_width = ImGui::GetStyle().ScrollbarSize;
     float available_height =
         subcomponent_size_main.y - m_ruler_height - ARTIFICIAL_SCROLLBAR_HEIGHT;
-    float width_adjustment = (m_track_height_sum > available_height) ? scrollbar_width : 0.0f;
+    float width_adjustment = (GetTotalTrackHeight() > available_height) ? scrollbar_width : 0.0f;
 
     m_tpt->SetGraphSize(subcomponent_size_main.x - m_sidebar_size - width_adjustment,
                         subcomponent_size_main.y);
@@ -3900,7 +3907,7 @@ TimelineView::GetTransform() const
 float
 TimelineView::GetTotalTrackHeight() const
 {
-    return m_track_height_sum;
+    return m_track_height_sum + m_sqtt_height;
 }
 
 float

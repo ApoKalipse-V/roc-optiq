@@ -57,6 +57,17 @@ typedef Reference<rocprofvis_controller_connection_t, SshConnection, kRPVControl
 
 extern "C"
 {
+rocprofvis_sqtt_data_t rocprofvis_controller_get_sqtt(rocprofvis_controller_t* controller)
+{
+    RocProfVis::Controller::SystemTraceRef trace(controller);
+    if(!trace.IsValid() || !trace->GetDMHandle())
+    {
+        return {};
+    }
+    return rocprofvis_db_get_sqtt(rocprofvis_dm_get_property_as_handle(
+        trace->GetDMHandle(), kRPVDMDatabaseHandle, 0));
+}
+
 rocprofvis_result_t rocprofvis_controller_get_uint64(rocprofvis_handle_t* object, rocprofvis_property_t property, uint64_t index, uint64_t* value)
 {
     rocprofvis_result_t result = kRocProfVisResultInvalidArgument;

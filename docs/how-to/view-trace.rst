@@ -131,6 +131,20 @@ Use the Timeline View
 
 The following sections describe how to navigate, select, and customize tracks in the Timeline View.
 
+Inspect thread trace markers
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Open the ROCpd ``.db`` produced by ``rocprofv3 --att-markers`` in the native database reader.
+If you enabled the experimental Profiler Hub reader, select the native reader with
+``roc-optiq --profiler-hub off -f <capture.db>``.
+
+Below the application tracks, each GPU counter shows how many waves were inside a named scope.
+Select **Zoom to SQTT** to fit the marker activity on the same time axis as the kernel dispatches.
+
+Expand **SQTT wave slots** to see the shader engine (SE), compute unit (CU), SIMD, and wave slot.
+Nested bars show scopes and diamonds show point markers. Hover over a marker to see its ID,
+timing, and any payload words or dropped-word count.
+
 Navigate the Timeline
 ^^^^^^^^^^^^^^^^^^^^^
 

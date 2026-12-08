@@ -1414,6 +1414,23 @@ rocprofvis_dm_result_t  RocprofDatabase::ReadTraceMetadata(Future* future)
         ShowProgress(5, "Collecting track histogram", kRPVDbBusy, future);
         BuildHistogram(future, 500);
 
+        for(auto& entry : DbInstances())
+        {
+            uint32_t index = entry.first.GuidIndex();
+            uint64_t start = TraceProperties()->db_inst_start_time[index];
+            std::string source = NumDbInstances() > 1 ? "Source " + std::to_string(index) + " " : "";
+            sqlite3* conn = GetServiceConnection(entry.first.FileIndex());
+            future->LinkDatabase(this, conn);
+            bool loaded = m_sqtt.Read(conn, GuidSymAt(index),
+                                      start == UINT64_MAX ? INT64_MAX : static_cast<int64_t>(start),
+                                      source, future);
+            future->LinkDatabase(nullptr, nullptr);
+            if(!loaded || future->Interrupted())
+            {
+                return future->SetPromise(future->Interrupted() ? kRocProfVisDmResultDbAbort
+                                                               : kRocProfVisDmResultDbAccessFailed);
+            }
+        }
         TraceProperties()->metadata_loaded=true;
         BindObject()->FuncMetadataLoaded(BindObject()->trace_object);
         ShowProgress(100-future->Progress(), "Trace metadata successfully loaded", kRPVDbSuccess, future );

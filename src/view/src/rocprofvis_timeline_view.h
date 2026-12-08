@@ -117,6 +117,7 @@ public:
     void           RenderScrubber(ImVec2 screen_pos);
     void           RenderSplitter();
     void           RenderGraphView();
+    void           RenderSqttTracks();
     void           HandleTopSurfaceTouch();
     void           HandleHistogramTouch();
     void           HandleNewTrackData(std::shared_ptr<RocEvent> e);
@@ -284,6 +285,7 @@ private:
     std::unordered_map<uint64_t, float> m_track_position_y;  // Track index to height
     float                               m_track_height_sum;
     size_t                              m_hidden_track_count;
+    float                               m_sqtt_height = 0.0f;
     std::shared_ptr<TimelineSelection>  m_timeline_selection;
     std::shared_ptr<MeasurementController> m_measurement;
     std::shared_ptr<AnnotationsManager> m_annotations;

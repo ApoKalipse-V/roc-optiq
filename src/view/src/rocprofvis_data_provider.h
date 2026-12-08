@@ -4,6 +4,7 @@
 #pragma once
 
 #include "rocprofvis_controller_enums.h"
+#include "rocprofvis_sqtt.h"
 #include "rocprofvis_controller_types.h"
 #include "rocprofvis_raw_track_data.h"
 #include "rocprofvis_requests.h"
@@ -236,6 +237,7 @@ public:
     void Update();
 
     const std::string& GetTraceFilePath();
+    const rocprofvis_sqtt_data_t& GetSqttTracks() const { return m_sqtt; }
 
     ProviderState GetState();
 
@@ -342,6 +344,7 @@ private:
     bool IsPendingEventFetch(const RequestInfo& pending, uint64_t event_id) const;
 
     // Builds the topology tree by walking the controller's topology top-down.
+    rocprofvis_sqtt_data_t m_sqtt{};
     void HandleLoadSystemTopology();
     void LoadProcessors(rocprofvis_handle_t* node_handle, NodeInfo& node);
     void LoadQueues(rocprofvis_handle_t* processor_handle, ProcessorInfo& processor);
